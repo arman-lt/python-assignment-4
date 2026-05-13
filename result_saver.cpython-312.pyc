@@ -1,0 +1,149 @@
+# analyser.py — Task 1 (base class) + Task 2 Variant C (SleepAnalyser)
+# Task 3 (print_results override) is implemented inside SleepAnalyser
+
+
+# ──────────────────────────────────────────────
+# Task 1 — Base Class
+# ──────────────────────────────────────────────
+class DataAnalyser:
+    """Base class that defines the shared interface for all analysers."""
+
+    def __init__(self, students):
+        self.students = students
+        self.result = {}
+
+    def analyse(self):
+        """Placeholder — must be overridden by every child class."""
+        print("Not implemented — use a child class")
+
+    def print_results(self):
+        """Print each key-value pair in self.result (base version)."""
+        for key, value in self.result.items():
+            print(f"{key}: {value}")
+
+    def __str__(self):
+        return f"DataAnalyser: base class, {len(self.students)} students"
+
+
+# ──────────────────────────────────────────────
+# Task 2 — Variant C Child Class
+# ──────────────────────────────────────────────
+class SleepAnalyser(DataAnalyser):
+    """
+    Variant C child class.
+    Analyses the relationship between sleep hours and GPA,
+    comparing low-sleep vs high-sleep student groups.
+    """
+
+    SLEEP_THRESHOLD = 6      # ≤ threshold → low-sleep group
+    HIGH_GPA_THRESHOLD = 3.5  # GPA considered high-performing
+
+    def __init__(self, students):
+        super().__init__(students)
+
+    def analyse(self):
+        """
+        Variant C analysis logic (from Practices 4 & 5):
+        - Separate students into low-sleep (≤6 h) and high-sleep (>6 h) groups
+          using lambda + filter.
+        - Compute average GPA for each group.
+        - Store results in self.result.
+        """
+        try:
+            # ── lambda + filter usage (required by the assignment) ──────────
+            low_sleep = list(filter(
+                lambda s: float(s['sleep_hours']) <= self.SLEEP_THRESHOLD,
+                self.students
+            ))
+            high_sleep = list(filter(
+                lambda s: float(s['sleep_hours']) > self.SLEEP_THRESHOLD,
+                self.students
+            ))
+
+            # ── helper: safe average GPA ────────────────────────────────────
+            def avg_gpa(group):
+                if not group:
+                    return 0.0
+                return round(
+                    sum(float(s['GPA']) for s in group) / len(group), 2
+                )
+
+            avg_low = avg_gpa(low_sleep)
+            avg_high = avg_gpa(high_sleep)
+
+            # ── high-performer counts per group ─────────────────────────────
+            high_perf_low = len(list(filter(
+                lambda s: float(s['GPA']) >= self.HIGH_GPA_THRESHOLD,
+                low_sleep
+            )))
+            high_perf_high = len(list(filter(
+                lambda s: float(s['GPA']) >= self.HIGH_GPA_THRESHOLD,
+                high_sleep
+            )))
+
+            self.result = {
+                'total_students': len(self.students),
+                'low_sleep':      len(low_sleep),
+                'high_sleep':     len(high_sleep),
+                'avg_gpa_low_sleep':  avg_low,
+                'avg_gpa_high_sleep': avg_high,
+                'gpa_difference':     round(avg_high - avg_low, 2),
+                'high_performers_low_sleep':  high_perf_low,
+                'high_performers_high_sleep': high_perf_high,
+            }
+
+        except (KeyError, ValueError) as e:
+            print(f"Analysis error: {e}")
+            self.result = {}
+
+    # ── Task 3 — Override print_results() ───────────────────────────────────
+    def print_results(self):
+        """Formatted output with header/footer; calls super().print_results()."""
+        print("=" * 30)
+        print("SLEEP ANALYSIS REPORT")
+        print("=" * 30)
+        super().print_results()   # base class prints each key: value line
+        print("=" * 30)
+
+    def __str__(self):
+        return f"SleepAnalyser: Sleep vs GPA Analysis, {len(self.students)} students"
+
+
+# ──────────────────────────────────────────────
+# Task 5 — second analyser for polymorphism demo
+# ──────────────────────────────────────────────
+class GpaAnalyser(DataAnalyser):
+    """
+    Variant A child class — included here so Task 5 (polymorphism)
+    can demonstrate two different analysers without needing a full
+    second dataset.
+    """
+
+    def __init__(self, students):
+        super().__init__(students)
+
+    def analyse(self):
+        try:
+            gpas = [float(s['GPA']) for s in self.students]
+            self.result = {
+                'total_students': len(self.students),
+                'average_gpa':   round(sum(gpas) / len(gpas), 2) if gpas else 0,
+                'max_gpa':       max(gpas) if gpas else 0,
+                'min_gpa':       min(gpas) if gpas else 0,
+                'high_performers': len(list(filter(
+                    lambda s: float(s['GPA']) >= 3.5, self.students
+                ))),
+            }
+        except (KeyError, ValueError) as e:
+            print(f"GPA analysis error: {e}")
+            self.result = {}
+
+    def print_results(self):
+        print("=" * 30)
+        print("GPA ANALYSIS REPORT")
+        print("=" * 30)
+        super().print_results()
+        print("=" * 30)
+
+    def __str__(self):
+        return f"GpaAnalyser: GPA Statistics, {len(self.students)} students"

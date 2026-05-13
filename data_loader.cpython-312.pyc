@@ -1,0 +1,27 @@
+import json
+import os
+
+
+class ResultSaver:
+    """Saves the analysis result dictionary to a JSON file."""
+
+    def __init__(self, result, filepath):
+        self.result = result
+        self.filepath = filepath
+
+    def save_json(self):
+        """Write self.result to self.filepath as formatted JSON."""
+        try:
+            folder = os.path.dirname(self.filepath)
+            if folder and not os.path.exists(folder):
+                os.makedirs(folder)
+
+            with open(self.filepath, 'w', encoding='utf-8') as f:
+                json.dump(self.result, f, indent=4)
+            print(f"Result saved to {self.filepath}")
+
+        except OSError as e:
+            print(f"Error saving result: {e}")
+
+    def __str__(self):
+        return f"ResultSaver: saving to '{self.filepath}'"

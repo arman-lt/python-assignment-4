@@ -1,0 +1,100 @@
+"""
+main.py — Python Programming Assignment 3
+Variant C: SleepAnalyser
+Covers: Practices 4, 5, 6, 7, 8
+
+Requirements met:
+  ✓ os module — file/folder checking (FileManager)
+  ✓ csv module — CSV reading (DataLoader)
+  ✓ lambda + filter — inside SleepAnalyser.analyse()
+  ✓ Exception handling — try/except in DataLoader.load() and analyser
+  ✓ DataAnalyser base class (Task 1, Practice 7)
+  ✓ SleepAnalyser child class with super() (Task 2, Practice 7)
+  ✓ print_results() override + super().print_results() (Task 3, Practice 7)
+  ✓ Report association class — USES-A (Task 4, Practice 7)
+  ✓ Polymorphism with for-loop (Task 5, Practice 7)
+  ✓ Modules split into analytics/ package (Tasks 1-2, Practice 8)
+  ✓ Unit tests in tests/ (Tasks 3-4, Practice 8)
+"""
+
+import os
+
+# ── Practice 8, Task 2: import from the analytics package ──────────────────
+from analytics import FileManager, DataLoader, ResultSaver, Report
+from analytics.analyser import SleepAnalyser, GpaAnalyser   # variant + demo
+
+
+def main():
+    # ── File & folder checks (os module) ───────────────────────────────────
+    fm = FileManager('students.csv')
+    try:
+        fm.check_file()
+    except FileNotFoundError as e:
+        print(f"ERROR: {e}")
+        return
+
+    fm.create_output_folder()
+
+    # ── Load CSV data ───────────────────────────────────────────────────────
+    dl = DataLoader('students.csv')
+    try:
+        dl.load()
+    except (FileNotFoundError, RuntimeError) as e:
+        print(f"ERROR: {e}")
+        return
+
+    dl.preview()
+
+    # ── Task 1 demo: base class behaviour ───────────────────────────────────
+    print("=" * 40)
+    print("Task 1 — Base class DataAnalyser:")
+    print("=" * 40)
+    from analytics.analyser import DataAnalyser
+    base = DataAnalyser(dl.students)
+    print(base)          # __str__
+    base.analyse()       # prints "Not implemented — use a child class"
+    print()
+
+    # ── Task 2 demo: child class __str__ and analyse ────────────────────────
+    print("=" * 40)
+    print("Task 2 — SleepAnalyser (Variant C):")
+    print("=" * 40)
+    sleep_analyser = SleepAnalyser(dl.students)
+    print(sleep_analyser)
+    sleep_analyser.analyse()
+
+    # ── Task 3 demo: overridden print_results() ─────────────────────────────
+    print()
+    print("Task 3 — Overridden print_results():")
+    sleep_analyser.print_results()
+    print()
+
+    # ── Task 5 — Polymorphism ───────────────────────────────────────────────
+    print("-" * 30)
+    print("Running all analysers:")
+    print("-" * 30)
+
+    # Small 5-row test list for the second analyser (as suggested in the spec)
+    small_sample = dl.students[:5]
+    analysers = [
+        SleepAnalyser(dl.students),   # Variant C — primary
+        GpaAnalyser(small_sample),    # Variant A — polymorphism demo
+    ]
+
+    for a in analysers:
+        print(a)           # __str__ for each
+        a.analyse()        # same call, different behaviour
+        a.print_results()  # same call, different output
+        print()
+
+    # ── Task 4 — Association: Report USES-A SleepAnalyser + ResultSaver ────
+    print("-" * 30)
+    print("Task 4 — Report (Association):")
+    print("-" * 30)
+    saver = ResultSaver(analysers[0].result, 'output/result.json')
+    report = Report(analysers[0], saver)
+    report.generate()
+
+
+if __name__ == '__main__':
+    main()

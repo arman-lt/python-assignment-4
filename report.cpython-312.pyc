@@ -1,0 +1,18 @@
+# analytics/__init__.py — Task 2 (Practice 8): package initialiser
+# Relative imports expose all classes at the package level.
+
+from .file_manager import FileManager
+from .data_loader import DataLoader
+from .analyser import DataAnalyser, SleepAnalyser, GpaAnalyser
+from .result_saver import ResultSaver
+from .report import Report
+
+__all__ = [
+    "FileManager",
+    "DataLoader",
+    "DataAnalyser",
+    "SleepAnalyser",
+    "GpaAnalyser",
+    "ResultSaver",
+    "Report",
+]

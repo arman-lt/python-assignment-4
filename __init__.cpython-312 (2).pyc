@@ -1,0 +1,25 @@
+import os
+
+
+class FileManager:
+    """Handles file and folder existence checks."""
+
+    def __init__(self, filename):
+        self.filename = filename
+
+    def check_file(self):
+        """Check if the CSV file exists; raise an error if not."""
+        if not os.path.exists(self.filename):
+            raise FileNotFoundError(f"File '{self.filename}' not found.")
+        print(f"File '{self.filename}' found.")
+
+    def create_output_folder(self):
+        """Create the output/ folder if it does not already exist."""
+        if not os.path.exists('output'):
+            os.makedirs('output')
+            print("Folder 'output/' created.")
+        else:
+            print("Folder 'output/' already exists.")
+
+    def __str__(self):
+        return f"FileManager: managing '{self.filename}'"
